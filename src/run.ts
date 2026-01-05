@@ -80,6 +80,10 @@ export const main = async () => {
     })}`,
   );
   const octokit = github.getOctokit(token);
+  const author = {
+    name: core.getInput("author_name"),
+    email: core.getInput("author_email"),
+  };
   const result = await commit.createCommit(octokit, {
     owner: owner,
     repo: repo,
@@ -92,6 +96,7 @@ export const main = async () => {
     logger: {
       info: core.info,
     },
+    ...(author.name && author.email && { author: author }),
   });
   const pushed = result?.commit.sha !== undefined && result?.commit.sha !== "";
   core.setOutput("sha", result?.commit.sha || "");
