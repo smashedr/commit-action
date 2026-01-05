@@ -40565,22 +40565,12 @@ const main = async () => {
         repo = r;
     }
     const token = await run_getToken(owner, repo, permissions);
-    core.info(`creating a commit: ${JSON.stringify({
-        owner: owner,
-        repo: repo,
-        branch: branch,
-        message: core.getInput("commit_message") || "Commit changes",
-        files: files,
-        rootDir: core.getInput("root_dir"),
-        baseBranch: core.getInput("parent_branch"),
-        deleteIfNotExist: true,
-    })}`);
-    const octokit = github.getOctokit(token);
     const author = {
         name: core.getInput("author_name"),
         email: core.getInput("author_email"),
     };
-    const result = await createCommit(octokit, {
+    console.log("author:", author);
+    const data = {
         owner: owner,
         repo: repo,
         branch: branch,
@@ -40589,11 +40579,12 @@ const main = async () => {
         rootDir: core.getInput("root_dir"),
         baseBranch: core.getInput("parent_branch"),
         deleteIfNotExist: true,
-        logger: {
-            info: core.info,
-        },
+        logger: { info: core.info },
         ...(author.name && author.email && { author: author }),
-    });
+    };
+    core.info(`creating a commit: ${JSON.stringify(data)}`);
+    const octokit = github.getOctokit(token);
+    const result = await createCommit(octokit, data);
     const pushed = result?.commit.sha !== undefined && result?.commit.sha !== "";
     core.setOutput("sha", result?.commit.sha || "");
     core.setOutput("pushed", pushed);
